@@ -3,6 +3,7 @@ import { useStore, setStore, chartOf, activeProfile } from './store.js'
 import { CITIES, EL } from './engine/saju.js'
 import { todayFortune, cityFortune, groupRoles, previewVerdict, EL_INFO, neededElement } from './engine/fortune.js'
 import { TOPICS, SECTIONS, won } from './data.js'
+import Report from './Report.jsx'
 
 // 해시 라우터 (#home, #today, #topic-love …)
 const go = r => { location.hash = r }
@@ -24,6 +25,7 @@ export default function App() {
   else if (route === 'group') page = <Group s={s} />
   else if (route === 'chart') page = <Chart c={chart} me={me} />
   else if (route.startsWith('topic-')) page = <Topic id={route.slice(6)} c={chart} me={me} />
+  else if (route === 'report-sample') page = <Report />
   else if (route === 'box') page = <Box s={s} />
   else if (route === 'my') page = <My s={s} />
   else page = <Home me={me} c={chart} />
@@ -274,6 +276,7 @@ function Topic({ id, c, me }) {
       <p className="blur">명리학적 근거 → 예상되는 실제 행동 → ROAST 한마디 순서로, 해석마다 근거 강도(높음·보통·낮음)를 붙여 드려요. 학파마다 다르게 보는 부분은 숨기지 않고 같이 적어요.</p>
       <div className="lock"><b>{won(t.price)}</b><span>결제·AI 해석 연결 준비 중</span></div>
     </div>
+    <a className="pill big" href="#report-sample">예시 리포트 미리 보기</a>
   </div>
 }
 

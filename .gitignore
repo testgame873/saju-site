@@ -2,3 +2,4 @@ node_modules
 dist
 dist-artifact
 docs/plan.html
+src/sample/*.local.js
