@@ -1,0 +1,9 @@
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { viteSingleFile } from 'vite-plugin-singlefile'
+// npm run build → dist/ (배포용), npm run build -- --mode artifact → 한 파일 미리보기
+export default defineConfig(({ mode }) => ({
+  base: './',
+  plugins: [react(), ...(mode === 'artifact' ? [viteSingleFile()] : [])],
+  build: mode === 'artifact' ? { outDir: 'dist-artifact' } : {},
+}))

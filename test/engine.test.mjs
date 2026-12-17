@@ -1,0 +1,25 @@
+import { calcSaju, wallToUtc } from '../src/engine/saju.js'
+let fail = 0
+const gz = c => c.pillars.map(p => p ? p.gz : '--').join(' ')
+const eq = (name, got, want) => { const ok = got === want; if (!ok) fail++; console.log(ok ? 'ok  ' : 'FAIL', name, '|', got, ok ? '' : '| 기대 ' + want) }
+const S = (y, m, d, hour, minute = 0, x = {}) => calcSaju({ y, m, d, hour, minute, calendar: 'solar', gender: 'F', ...x })
+
+eq('2000-01-01 12:00 (일주 戊午 기준점)', gz(S(2000, 1, 1, 12)), '己卯 丙子 戊午 戊午')
+eq('입춘 직전 2024-02-04 17:00 KST', gz(S(2024, 2, 4, 17)).slice(0, 5), '癸卯 乙丑')
+eq('입춘 직후 2024-02-04 17:40 KST', gz(S(2024, 2, 4, 17, 40)).slice(0, 5), '甲辰 丙寅')
+eq('1988 서머타임 오프셋', String(wallToUtc(1988, 7, 1, 10, 0).offsetMin), '600')
+eq('1988-07-01 10:00 서머타임 → 진시', S(1988, 7, 1, 10).pillars[3].zhi.ko, '진')
+eq('1958 표준시 +8:30 시절 오프셋', String(wallToUtc(1958, 1, 10, 12, 0).offsetMin), '510')
+eq('1990-05-15 09:30 서울 → 경도보정 08:58 → 진시', S(1990, 5, 15, 9, 30).pillars[3].zhi.ko, '진')
+eq('경도보정 끄면 사시', S(1990, 5, 15, 9, 30, { solarFix: false }).pillars[3].zhi.ko, '사')
+eq('23:50 출생 기본(23시에 날 바뀜) → 다음날 일주', S(2000, 1, 1, 23, 50).pillars[2].gz, '己未')
+eq('23:50 출생 야자시 → 당일 일주', S(2000, 1, 1, 23, 50, { yajasi: true }).pillars[2].gz, '戊午')
+eq('00:20 출생 (경도보정 시 전날 23:48) → 그날 일주', S(2000, 1, 2, 0, 20).pillars[2].gz, '己未')
+eq('음력 2000-01-01 → 양력 2000-02-05', calcSaju({ y: 2000, m: 1, d: 1, calendar: 'lunar', gender: 'M' }).input.solar.join('-'), '2000-2-5')
+eq('시간 모름 → 시주 없음', gz(S(1995, 3, 3, null)).endsWith('--') ? 'Y' : 'N', 'Y')
+const c = S(1990, 5, 15, 9, 30)
+eq('오행 합 8', String(c.elements.reduce((a, e) => a + e.n, 0)), '8')
+eq('대운 10개', String(c.dayun.list.length), '10')
+console.log(JSON.stringify({ day: c.dayGan.desc, st: c.strength, rel: c.relations.map(r => r.text), ss: c.shensha.map(s => s.text), dy: c.dayun.start, meta: c.meta }))
+console.log(fail ? `실패 ${fail}` : '전부 통과')
+process.exit(fail ? 1 : 0)
